@@ -1,0 +1,48 @@
+/* Ajustes responsive y reduced motion */
+@media (max-width: 720px) {
+  #hud-left {
+    top: 10px;
+    left: 10px;
+    max-width: 58vw;
+  }
+
+  #objective-box {
+    min-width: 0;
+    padding: 8px 10px;
+  }
+
+  #hud-right {
+    top: 10px;
+    right: 10px;
+    width: 170px;
+    padding: 8px 10px;
+  }
+
+  .vital-lbl {
+    width: 48px;
+    font-size: 10px;
+  }
+
+  #hint {
+    font-size: 9.5px;
+    padding: 5px 10px;
+    max-width: 94vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #prompt {
+    bottom: 58px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cine::before,
+  #cine::after,
+  #toast,
+  #dialogue,
+  #outro {
+    transition: none !important;
+  }
+}

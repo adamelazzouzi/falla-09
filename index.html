@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FALLA-09 · Complejo Subterráneo</title>
+  <meta name="description" content="Supervivencia narrativa en primera persona dentro de un laboratorio subterráneo tras una explosión catastrófica." />
+  <meta property="og:title" content="FALLA-09" />
+  <meta property="og:description" content="Supervivencia narrativa en primera persona dentro de un laboratorio subterráneo tras una explosión catastrófica." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <link rel="stylesheet" href="./styles/overlays.css" />
+  <link rel="stylesheet" href="./styles/cinema.css" />
+  <link rel="stylesheet" href="./styles/responsive.css" />
+</head>
+<body data-mode="walk" class="menu-start">
+  <canvas id="stage"></canvas>
+
+  <!-- HUD superior izquierdo: acciones rápidas + objetivo actual -->
+  <div id="hud-left">
+    <div id="hud-actions" class="panel">
+      <button id="journal-btn" class="hbtn" type="button">Diario <kbd>J</kbd></button>
+      <button id="menu-btn" class="hbtn" type="button" aria-label="Menú">Menú <kbd>M</kbd></button>
+      <span id="save-tag">Guardado</span>
+    </div>
+    <div id="objective-box" class="panel">
+      <div class="obj-head">
+        <span id="room-name">Enfermería</span>
+        <span id="cp-label">CP 0</span>
+      </div>
+      <div id="objective-text">Recoge la linterna de servicio y sal al pasillo sur.</div>
+    </div>
+  </div>
+
+  <!-- HUD superior derecho: estado físico (vida + resistencia + linterna) -->
+  <div id="hud-right" class="panel">
+    <div class="vital-row">
+      <span class="vital-lbl">Integridad</span>
+      <div class="vital-track"><div id="hp-fill"></div></div>
+      <b id="hp-num">100</b>
+    </div>
+    <div class="vital-row">
+      <span class="vital-lbl">Pulso</span>
+      <div class="vital-track slim"><div id="stam-fill"></div></div>
+      <span id="lamp-state">Linterna OFF</span>
+    </div>
+  </div>
+
+  <!-- Banner discreto de persecución -->
+  <div id="chase-banner" class="panel" aria-live="assertive">
+    <span>EVACUACIÓN ACTIVA</span>
+    <span class="sep">·</span>
+    <span id="chase-dist">Sujeto-09 en camino</span>
+  </div>
+
+  <!-- Punto de mira e interacciones -->
+  <div id="crosshair"></div>
+  <div id="prompt" class="panel">
+    <kbd id="prompt-key">E</kbd>
+    <span id="prompt-text"></span>
+  </div>
+
+  <div id="resume" class="panel">
+    <div class="r-main">Haz clic para volver al juego</div>
+    <div class="r-sub">Esc liberó el cursor · M abre el menú</div>
+  </div>
+
+  <!-- Barra inferior compacta de controles -->
+  <div id="hint" class="panel">WASD moverse · Shift correr · E interactuar · L linterna · J diario · M menú</div>
+
+  <!-- Capas de feedback ambiental -->
+  <div id="damage-vignette" aria-hidden="true"></div>
+  <div id="geiger-vignette" aria-hidden="true"></div>
+  <div id="chase-vignette" aria-hidden="true"></div>
+
+  <!-- Notificación flotante -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Visor de registros / monólogo interno -->
+  <div id="dlg-scrim" aria-hidden="true"></div>
+  <div id="dialogue" class="panel" role="dialog" aria-live="polite" aria-labelledby="dlg-speaker">
+    <div class="dlg-head">
+      <div class="dlg-id">
+        <span id="dlg-speaker">Registro</span>
+        <span class="sep">·</span>
+        <span id="dlg-role">Sistema</span>
+      </div>
+      <div id="dlg-dots" aria-hidden="true"></div>
+    </div>
+    <div id="dlg-text"></div>
+    <div class="dlg-foot">
+      <span class="dlg-hint">Espacio / E / Clic para continuar</span>
+      <button id="dlg-btn" class="hbtn primary" type="button">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- Diario ligero: registros, objetos clave y plano del complejo -->
+  <div id="journal" class="panel" role="dialog" aria-modal="true" aria-label="Diario de campo">
+    <div class="modal-head">
+      <div>
+        <h2>Diario del Complejo</h2>
+        <div class="modal-sub" id="jr-sub">Subnivel 09 · Registros e inventario</div>
+      </div>
+      <button id="jr-close" class="hbtn" type="button" aria-label="Cerrar diario">Cerrar</button>
+    </div>
+    <div class="jr-tabs" role="tablist">
+      <button class="jr-tab on" data-tab="objetos" role="tab" type="button">Objetos clave</button>
+      <button class="jr-tab" data-tab="registros" role="tab" type="button">Registros</button>
+      <button class="jr-tab" data-tab="plano" role="tab" type="button">Plano</button>
+    </div>
+    <div class="jr-body" id="jr-body"></div>
+  </div>
+
+  <!-- Panel numérico de evacuación -->
+  <div id="keypad" class="panel" role="dialog" aria-modal="true" aria-label="Panel de código de evacuación">
+    <div class="modal-head">
+      <div>
+        <h2>Protocolo de Evacuación</h2>
+        <div class="modal-sub">Consola Central · Introduce el código de 4 dígitos</div>
+      </div>
+      <button id="kp-close" class="hbtn" type="button">Cancelar</button>
+    </div>
+    <div class="kp-body">
+      <div id="kp-display" aria-live="polite">_ _ _ _</div>
+      <div id="kp-status">Clave obtenida en el Terminal de Bioseguridad</div>
+      <div class="kp-grid">
+        <button class="kp-btn" data-digit="1" type="button">1</button>
+        <button class="kp-btn" data-digit="2" type="button">2</button>
+        <button class="kp-btn" data-digit="3" type="button">3</button>
+        <button class="kp-btn" data-digit="4" type="button">4</button>
+        <button class="kp-btn" data-digit="5" type="button">5</button>
+        <button class="kp-btn" data-digit="6" type="button">6</button>
+        <button class="kp-btn" data-digit="7" type="button">7</button>
+        <button class="kp-btn" data-digit="8" type="button">8</button>
+        <button class="kp-btn" data-digit="9" type="button">9</button>
+        <button class="kp-btn alt" data-act="clear" type="button">Borrar</button>
+        <button class="kp-btn" data-digit="0" type="button">0</button>
+        <button class="kp-btn ok" data-act="enter" type="button">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Superposición cinematográfica: despertar, parpadeo y muerte -->
+  <div id="wake-overlay" aria-hidden="true">
+    <div id="death-flash"></div>
+    <div id="wake-lids">
+      <div class="lid lid-top"></div>
+      <div class="lid lid-bot"></div>
+      <div class="wake-vignette"></div>
+    </div>
+    <div id="wake-fade"></div>
+  </div>
+
+  <!-- Pantalla de muerte -->
+  <div id="death-screen" role="alertdialog" aria-modal="true" aria-labelledby="death-title">
+    <div class="death-card">
+      <div class="death-kicker">Pérdida de señal vital</div>
+      <h2 id="death-title">Has caído en el complejo</h2>
+      <p id="death-cause">La exposición al peligro ha sido letal.</p>
+      <div class="death-actions">
+        <button id="respawn-btn" class="menu-btn primary" type="button">Reaparecer en último checkpoint</button>
+        <button id="death-menu-btn" class="menu-btn" type="button">Abrir menú</button>
+      </div>
+      <div class="death-hint">Pulsa Espacio o Enter para reaparecer al instante</div>
+    </div>
+  </div>
+
+  <!-- Barras de cine y fundido general -->
+  <div id="cine"></div>
+  <div id="fade"></div>
+
+  <!-- Outro cinematográfica y créditos -->
+  <div id="outro" aria-live="polite">
+    <div id="outro-scrim"></div>
+    <div id="outro-stage"></div>
+    <div id="outro-fade"></div>
+    <button id="outro-skip" type="button">Continuar</button>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

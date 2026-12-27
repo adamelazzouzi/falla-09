@@ -1,11 +1,25 @@
-<div align="center">
+# FALLA-09
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Supervivencia narrativa en primera persona en 3D dentro de un complejo científico subterráneo tras una explosión catastrófica. Todo el renderizado, la geometría, las texturas PBR, las partículas y el audio se generan de forma procedural en el navegador con Three.js y Web Audio API (sin dependencias de archivos externos).
 
-  <h1>Built with AI Studio</h2>
+## Ejecutar en desarrollo
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```bash
+npm run dev
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Controles
 
-</div>
+| Acción | Control |
+|---|---|
+| Moverse | `W` `A` `S` `D` o flechas |
+| Correr (consume pulso) | `Shift` |
+| Mirar | Ratón (Pointer Lock) |
+| Interactuar / recoger / abrir puertas | `E` |
+| Linterna de servicio | `L` |
+| Diario (objetos, registros y plano) | `J` |
+| Menú / ajustes / guardado | `M` o `Esc` |
+
+## Guardado
+
+Autoguardado local en `falla09-save-v1` al alcanzar cada checkpoint y al pulsar guardar, con exportación e importación en formato `.json`.

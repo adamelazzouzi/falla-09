@@ -1,0 +1,430 @@
+/* HUD minimalista, estado físico, objetivo, prompt y viñetas ambientales */
+#hud-left {
+  position: fixed;
+  z-index: 10;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  max-width: min(320px, 46vw);
+}
+
+#hud-actions,
+#objective-box {
+  position: static;
+  pointer-events: auto;
+}
+
+#hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.hbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.hbtn:hover {
+  border-color: var(--line-strong);
+  background: rgba(56, 200, 216, 0.12);
+}
+
+.hbtn:active {
+  transform: translateY(1px);
+}
+
+.hbtn.primary {
+  background: var(--cyan);
+  color: #061017;
+  border-color: transparent;
+}
+
+.hbtn.primary:hover {
+  background: #5ad7e6;
+}
+
+#save-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--bio);
+  letter-spacing: 0.06em;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  white-space: nowrap;
+}
+
+#save-tag.on {
+  opacity: 1;
+}
+
+#objective-box {
+  min-width: 248px;
+  padding: 10px 14px;
+  pointer-events: none;
+}
+
+.obj-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+}
+
+#room-name {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+#objective-text {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+#objective-text b {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+#objective-box.urgent {
+  border-color: rgba(224, 72, 62, 0.65);
+}
+
+#objective-box.urgent #room-name {
+  color: #ff7e75;
+}
+
+/* HUD derecho: vida y pulso */
+#hud-right {
+  top: 16px;
+  right: 16px;
+  width: 230px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.vital-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.vital-lbl {
+  width: 58px;
+  flex: none;
+}
+
+.vital-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.vital-track.slim {
+  height: 5px;
+}
+
+#hp-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--bio);
+  transition: width 0.16s ease, background 0.2s ease;
+}
+
+#hp-fill.warn {
+  background: var(--amber);
+}
+
+#hp-fill.crit {
+  background: var(--red);
+}
+
+#stam-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--cyan);
+  transition: width 0.08s linear;
+}
+
+#hp-num {
+  width: 28px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+#lamp-state {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#lamp-state.on {
+  color: var(--amber);
+}
+
+/* Banner de evacuación durante persecución */
+#chase-banner {
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  border-color: rgba(224, 72, 62, 0.72);
+  color: #ffb8b3;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+body.in-chase #chase-banner {
+  display: flex;
+}
+
+/* Ocultar HUD en menús, cine y outro */
+body[data-mode="cine"] #hud-left,
+body[data-mode="cine"] #hud-right,
+body[data-mode="cine"] #prompt,
+body[data-mode="cine"] #hint,
+body[data-mode="cine"] #resume,
+body[data-mode="cine"] #crosshair,
+body[data-mode="cine"] #chase-banner,
+body[data-mode="death"] #hud-left,
+body[data-mode="death"] #hud-right,
+body[data-mode="death"] #prompt,
+body[data-mode="death"] #hint,
+body[data-mode="death"] #resume,
+body[data-mode="death"] #crosshair,
+body[data-mode="death"] #chase-banner,
+body[data-mode="outro"] #hud-left,
+body[data-mode="outro"] #hud-right,
+body[data-mode="outro"] #prompt,
+body[data-mode="outro"] #hint,
+body[data-mode="outro"] #resume,
+body[data-mode="outro"] #crosshair,
+body[data-mode="outro"] #chase-banner,
+body.menu-start #hud-left,
+body.menu-start #hud-right,
+body.menu-start #prompt,
+body.menu-start #hint,
+body.menu-start #resume,
+body.menu-start #crosshair,
+body.menu-start #chase-banner,
+body.in-dialogue #hud-left,
+body.in-dialogue #hud-right,
+body.in-dialogue #prompt,
+body.in-dialogue #hint,
+body.in-dialogue #resume,
+body.in-dialogue #crosshair {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Punto de mira */
+#crosshair {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 9;
+  pointer-events: none;
+  display: none;
+}
+
+#crosshair.on {
+  display: block;
+}
+
+#crosshair::before,
+#crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgba(232, 239, 244, 0.85);
+}
+
+#crosshair::before {
+  left: -6px;
+  top: -1px;
+  width: 12px;
+  height: 2px;
+}
+
+#crosshair::after {
+  left: -1px;
+  top: -6px;
+  width: 2px;
+  height: 12px;
+}
+
+/* Aviso de interacción */
+#prompt {
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  border-color: rgba(56, 200, 216, 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#prompt.on {
+  display: flex;
+}
+
+#prompt kbd {
+  background: var(--cyan);
+  color: #051017;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+/* Cursor liberado */
+#resume {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 16px 24px;
+  display: none;
+  text-align: center;
+  border-color: rgba(56, 200, 216, 0.45);
+  pointer-events: none;
+  z-index: 12;
+}
+
+#resume.on {
+  display: block;
+}
+
+#resume .r-main {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+#resume .r-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Barra inferior de controles */
+#hint {
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Viñetas ambientales */
+#damage-vignette,
+#geiger-vignette,
+#chase-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+#damage-vignette {
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(210, 38, 30, 0.65) 100%);
+}
+
+#geiger-vignette {
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(60, 214, 138, 0.28) 100%);
+}
+
+#chase-vignette {
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(190, 28, 22, 0.44) 100%);
+}
+
+/* Notificación flotante */
+#toast {
+  position: fixed;
+  z-index: 60;
+  top: 72px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  background: rgba(11, 17, 24, 0.96);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  max-width: min(560px, 90vw);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#toast.warn {
+  border-color: rgba(242, 168, 59, 0.6);
+  color: #ffe3b0;
+}
+
+#toast.bad {
+  border-color: rgba(224, 72, 62, 0.68);
+  color: #ffc2bd;
+}
+
+#toast.ok {
+  border-color: rgba(60, 214, 138, 0.62);
+  color: #c7f7de;
+}
